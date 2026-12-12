@@ -1,8 +1,8 @@
 {
-  "scope": "单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。",
-  "domain": "空、单字符、双字符和缺失四种前后状态以及目录错误。",
+  "scope": "单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。 递归目录轮询按后缀筛选，使用 SHA-256 及修改时间，支持延迟、确认、失败重试和删除报告。",
+  "domain": "空、单字符、双字符和缺失四种前后状态以及目录错误。 另加 480 项状态、内容、时间和确认组合，边界 499、500。",
   "mutant": [
-    "    let event = if !w.present { 1 } else if w.content[..] != b[..] { 2 } else { 0 };",
-    "    let event = if w.present { 1 } else if w.content[..] != b[..] { 2 } else { 0 };"
+    "item.observed != completed.observed || item.event != completed.event",
+    "item.event != completed.event"
   ]
 }

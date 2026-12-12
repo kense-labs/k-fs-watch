@@ -20,4 +20,30 @@ fn main() {
         let state = if b == 4 { a } else { b };
         law(i, b != 4, e >= 0, e == expected && w.present == (state != 0) && w.content[..] == texts[state]);
         if b == 4 { assert(delete_dir(path)); } else if b > 0 { assert(delete_file(path)); } }
+    var index = 20;
+    let times = [99, 100, 2099, 2100, 2101];
+    for old in 4 { for diff in 4 { for t in 5 { for startup in 2 { for stale in 3 {
+        let event = if old == 3 { 0 } else { old };
+        var prior = fs_watch::Entry { path: "list", size: 3, modified: 1, digest: "one", event: event, observed: 100, due: 2100 };
+        if old == 0 { prior = fs_watch::Entry { .. }; }
+        let sample = fs_watch::Entry { path: "list", size: if diff == 1 { 5 } else { 3 }, modified: if diff == 2 { 2 } else { 1 }, digest: if diff == 3 { "two" } else { "one" }, .. };
+        var next = fs_watch::Entry { path: "keep", .. };
+        let rc = fs_watch::observe(prior, sample, times[t], 2000, startup == 1, next);
+        let invalid = old != 0 && t == 0;
+        let change = old == 0 || diff != 0;
+        let pending = if !change { event } else if old == 0 || old == 1 { 1 } else { 2 };
+        let due = if !change { 2100 } else if startup == 1 { times[t] } else { times[t] + 2000 };
+        let ready = !invalid && pending != 0 && (if change { startup == 1 } else { t >= 3 });
+        var post = next.path[..] == "keep" && rc == -1;
+        if !invalid {
+            post = next.event == pending && next.due == due && next.observed == times[t] && rc == (if ready { pending } else { 0 }) && fs_watch::ready(next) == ready;
+            var token = next;
+            if stale == 1 { token.observed += 1; }
+            if stale == 2 { token.digest = "bad"; }
+            let ack = fs_watch::acknowledge(next, token);
+            let expected = ready && stale == 0;
+            post = post && ack == expected && next.event == (if expected { 0 } else { pending });
+        }
+        law(index, ready, rc > 0, post); index += 1;
+    } } } } }
 }
