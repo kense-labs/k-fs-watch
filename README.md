@@ -1,20 +1,22 @@
 # k-fs-watch
 
-K 语言的变更监听库。**实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0105 · 变更监听 · **实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
-单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。
+单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。 递归目录轮询按后缀筛选，使用 SHA-256 及修改时间，支持延迟、确认、失败重试和删除报告。
 
-## 使用
+## 使用与验证
 
-```k
-import fs_watch from "kense-labs/k-fs-watch@main";
-```
+在消费项目运行 `k add kense-labs/k-fs-watch` 和 `k lock`，然后在源码中使用 `import fs_watch;`。
 
-[实际接口](fs_watch.k) · [端到端调用示例](tests/e2e.k) · [有限域验证与反例](verification/README.md)
+[实现](fs_watch.k) · [端到端示例](tests/e2e.k) · [验证记录与反例](verification/README.md)
 
-```sh
-k run tests/e2e.k
-k run verification/model.k
-```
+~~~sh
+k install --locked --offline
+k test --locked --offline
+k verify
+k build --locked --offline
+~~~
 
-验证域为空、单字符、双字符和缺失四种前后状态以及目录错误。 [原始设计](DESIGN.md)、[接口提案](API.md)与[验收规划](ACCEPTANCE.md)用于追踪后续工作，未覆盖的能力不计为已实现。
+空、单字符、双字符和缺失四种前后状态以及目录错误。 另加 480 项状态、内容、时间和确认组合，边界 499、500。
+
+[设计](DESIGN.md)、[接口草案](API.md)和[验收规划](ACCEPTANCE.md)保留立项时的约定。已验证边界以当前证据为准。

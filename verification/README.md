@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `86ca80e957fe043552628ece237b9e0ad1fcc18c`，工具 `k v0.2.2-1-gad64ed9-dirty (runtime 2f7840622c2e)`
-- [端到端程序](../tests/e2e.k) 通过。验证范围为单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。
-- [独立判据及枚举](model.k) 生成 20 个观察值，期望为真的有 16 个，为假的有 4 个。
-- 输入边界为空、单字符、双字符和缺失四种前后状态以及目录错误。
-- 契约文件 SHA-256 为 `2596c5a9ac27ce608d984818fffe1f236b303357c5369b23873cc1282fd96d57`。
+- 实现提交 `ca30bdb5be8bcaada8f6f0d5de8d3b5da5cf2627`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
+- [端到端程序](../tests/e2e.k) 通过。验证范围为单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。 递归目录轮询按后缀筛选，使用 SHA-256 及修改时间，支持延迟、确认、失败重试和删除报告。
+- [独立判据及枚举](model.k) 生成 500 个观察值，期望为真的有 208 个，为假的有 292 个。
+- 输入边界为空、单字符、双字符和缺失四种前后状态以及目录错误。 另加 480 项状态、内容、时间和确认组合，边界 499、500。
+- 契约文件 SHA-256 为 `1c27122f41f7978154705a790dac8c57f31d94e69686e0ec1a60524952d2c948`。
 
 ## 结果
 
 ```text
-states: 39 generated, 20 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=19 Evaluate=19
+states: 999 generated, 500 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=499 Evaluate=499
 VERDICT: PASS
-states: 41 generated, 21 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=20 Evaluate=20
+states: 1001 generated, 501 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=500 Evaluate=500
 VERDICT: PASS
 ```
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `    let event = if !w.present { 1 } else if w.content[..] != b[..] { 2 } else { 0 };` 改为 `    let event = if w.present { 1 } else if w.content[..] != b[..] { 2 } else { 0 };` 后，第 1 号观察值出现反例。预期 1，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `item.observed != completed.observed || item.event != completed.event` 改为 `item.event != completed.event` 后，第 24 号观察值出现反例。预期 1，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 
