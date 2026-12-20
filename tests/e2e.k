@@ -23,7 +23,10 @@ fn main() {
     assert(fs_watch::scan_tree(path, ".txt", 4002, 2000, false, state, removed) == 1);
     assert(!fs_watch::acknowledge(state[0], first) && fs_watch::ready(state[0]));
     assert(fs_watch::scan_tree(path, ".txt", 2000, 2000, false, state, removed) == -1 && state[0].event == 2);
+    var long_txt = str(""); for i in 120 { long_txt.push(97); }
+    assert(write_file(file, long_txt) && fs_watch::scan_tree(file, ".txt", 4003, 2000, false, state, removed) == -2);
+    assert(fs_watch::scan_tree(path, ".txt", 4003, 2000, false, state, removed) == 0);
     assert(delete_file(file) && delete_dir(dir) && delete_file(str(path, "/ignored.tmp")) && delete_dir(path));
-    assert(fs_watch::scan_tree(path, ".txt", 4003, 2000, false, state, removed) == 0 && state.len == 0 && removed.len == 1 && removed[0].event == 3);
+    assert(fs_watch::scan_tree(path, ".txt", 4004, 2000, false, state, removed) == 0 && state.len == 0 && removed.len == 1 && removed[0].event == 3);
     print("E2E OK");
 }

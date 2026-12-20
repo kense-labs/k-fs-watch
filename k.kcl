@@ -1,6 +1,6 @@
 package {
     name = "fs_watch"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K0105 K 变更监听 (基础库 / 文件与路径)"
