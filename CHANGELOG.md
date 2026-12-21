@@ -2,6 +2,14 @@
 
 All notable changes to `k-fs-watch` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Added `reset_watch`, `pending_count`, and `acknowledge_all`.
+
+### Changed
+- Optimized `observe` to write directly into `out`, eliminating an extra `Entry` struct copy.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

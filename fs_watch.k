@@ -5,6 +5,11 @@ import std;
 import os;
 
 struct Watch { present: bool = false, content: u8[..4096] = "" }
+inline fn reset_watch(w: Watch&) {
+    w.present = false;
+    w.content = "";
+}
+
 inline fn watch_diagnostic(p: const u8[:]) -> const u8[:] {
     if p.len == 0 || contains(p, 0) || stat_kind(p, false) > 1 { return "invalid path"; }
     if stat_size(p, false) > 4096 { return "too large"; } return "";
@@ -44,21 +49,39 @@ inline fn fingerprint(path: const u8[:], content: u8[>..]&, out: Entry&) -> bool
 inline fn observe(previous: const Entry&, sample: const Entry&, now: i64, delay: i64, initial: bool, out: Entry&) -> i64 {
     if now < 0 || delay < 0 || delay > 86400000 || now > 9223372036854775807 - delay || sample.path.len == 0 { return -1; }
     if previous.path.len > 0 && (previous.path[..] != sample.path[..] || previous.observed > now) { return -1; }
-    var next = sample;
-    if same(previous, sample) {
-        next.event = previous.event; next.due = previous.due;
+    let is_same = same(previous, sample);
+    out = sample;
+    if is_same {
+        out.event = previous.event;
+        out.due = previous.due;
     } else {
-        next.event = if previous.path.len == 0 || previous.event == 1 { 1 } else { 2 };
-        next.due = if initial { now } else { now + delay };
+        out.event = if previous.path.len == 0 || previous.event == 1 { 1 } else { 2 };
+        out.due = if initial { now } else { now + delay };
     }
-    next.observed = now;
-    out = next;
-    return if now >= next.due { next.event } else { 0 };
+    out.observed = now;
+    return if now >= out.due { out.event } else { 0 };
 }
 inline fn ready(item: const Entry&) -> bool { return item.event != 0 && item.observed >= item.due; }
 inline fn acknowledge(item: Entry&, completed: const Entry&) -> bool {
     if !ready(item) || !same(item, completed) || item.due != completed.due || item.observed != completed.observed || item.event != completed.event { return false; }
     item.event = 0; return true;
+}
+inline fn pending_count(state: const Entry[:]) -> i64 {
+    var n: i64 = 0;
+    for i in state.len {
+        if ready(state[i]) { n += 1; }
+    }
+    return n;
+}
+inline fn acknowledge_all(state: Entry[>..]&) -> i64 {
+    var n: i64 = 0;
+    for i in state.len {
+        if ready(state[i]) {
+            state[i].event = 0;
+            n += 1;
+        }
+    }
+    return n;
 }
 struct Folder { path: u8[..1024], depth: i64 }
 inline fn absent(root: const u8[:]) -> bool {

@@ -3,8 +3,15 @@
 建议导入名为 `fs_watch`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-next_change(input, options) -> Result
-watch_diagnostic(error) -> Diagnostic
+reset_watch(w)
+watch_diagnostic(path) -> const u8[:]
+next_change(w, path) -> i64
+observe(previous, sample, now, delay, initial, out) -> i64
+ready(item) -> bool
+acknowledge(item, completed) -> bool
+pending_count(state) -> i64
+acknowledge_all(state) -> i64
+scan_tree(root, suffix, now, delay, initial, state, removed) -> i64
 ```
 
 | 契约 | 含义 |

@@ -46,4 +46,12 @@ fn main() {
         }
         law(index, ready, rc > 0, post); index += 1;
     } } } } }
+    var items: fs_watch::Entry[>..] = [];
+    items.push(fs_watch::Entry { path: "a", event: 1, observed: 100, due: 100, .. });
+    items.push(fs_watch::Entry { path: "b", event: 2, observed: 50, due: 100, .. });
+    let pc = fs_watch::pending_count(items);
+    let ac = fs_watch::acknowledge_all(items);
+    var rw = fs_watch::Watch { present: true, content: "hi" };
+    fs_watch::reset_watch(rw);
+    law(index, true, pc == 1 && ac == 1, fs_watch::pending_count(items) == 0 && !rw.present && rw.content.len == 0);
 }
