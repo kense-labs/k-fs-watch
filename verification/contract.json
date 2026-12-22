@@ -4,5 +4,12 @@
   "mutant": [
     "item.observed != completed.observed || item.event != completed.event",
     "item.event != completed.event"
-  ]
+  ],
+  "verifiedBounds": {
+    "full": 501,
+    "prefix": 500,
+    "previousFull": 500,
+    "previousSource": "33970314c13b8eb76009ee4ca730db57d2362158",
+    "preservedRowsSha256": "badd140dcf5abb17aada7f03971478713ad16de5f1eecff64859b0992c16a446"
+  }
 }
