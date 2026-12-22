@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `33970314c13b8eb76009ee4ca730db57d2362158`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `cd4a34a4c50e5049df3c92df65fe30db206e1919`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为单文件内容快照轮询，返回创建、修改、删除、无变化或错误。最多 4096 字节，不捕获轮询之间的瞬时事件。未模拟断电、权限切换或并发路径替换。 递归目录轮询按后缀筛选，使用 SHA-256 及修改时间，支持延迟、确认、失败重试和删除报告。
-- [独立判据及枚举](model.k) 生成 500 个观察值，期望为真的有 208 个，为假的有 292 个。
+- [独立判据及枚举](model.k) 生成 501 个观察值，期望为真的有 209 个，为假的有 292 个。
 - 输入边界为空、单字符、双字符和缺失四种前后状态以及目录错误。 另加 480 项状态、内容、时间和确认组合，边界 499、500。
-- 契约文件 SHA-256 为 `1c27122f41f7978154705a790dac8c57f31d94e69686e0ec1a60524952d2c948`。
+- 契约文件 SHA-256 为 `030389691d4d1630d7c123fb6a86213247d255110f0723c4268b4edabf16f4aa`。
 
 ## 结果
 
 ```text
-states: 999 generated, 500 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=499 Evaluate=499
-VERDICT: PASS
 states: 1001 generated, 501 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=500 Evaluate=500
+VERDICT: PASS
+states: 1003 generated, 502 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=501 Evaluate=501
 VERDICT: PASS
 ```
 
